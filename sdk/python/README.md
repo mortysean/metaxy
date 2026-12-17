@@ -1,8 +1,8 @@
 # metaxy-world (Python)
 
-**English** | [简体中文](https://github.com/mortysean/krino-matrix/blob/main/sdk/python/README.zh-CN.md)
+**English** | [简体中文](https://github.com/mortysean/metaxy/blob/main/sdk/python/README.zh-CN.md)
 
-A Python client for the [Metaxy API](https://github.com/mortysean/krino-matrix/blob/main/docs/api/README.md). It needs Python 3.10+ and its only dependency is `httpx`.
+A Python client for the [Metaxy API](https://github.com/mortysean/metaxy/blob/main/docs/api/README.md). It needs Python 3.10+ and its only dependency is `httpx`.
 
 ```bash
 pip install metaxy-world
@@ -63,4 +63,4 @@ with Client(region="global") as kw:          # reads METAXY_API_KEY; "cn" for th
 - Pass the key directly: `Client(region="cn", api_key="km_…")`.
 - No key? `kw.login("me", "secret")` signs in with a password instead; that token expires after a week.
 - A refused request raises `MetaxyError`, with `.status` (the HTTP status) and `.message` (the server's explanation).
-- The two regions have separate accounts. See [Base URLs](https://github.com/mortysean/krino-matrix/blob/main/docs/api/README.md#base-urls).
+- The two regions have separate accounts. See [Base URLs](https://github.com/mortysean/metaxy/blob/main/docs/api/README.md#base-urls).

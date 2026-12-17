@@ -1,4 +1,4 @@
-# KRINO MATRIX
+# Metaxy
 
 **English** | [简体中文](README.zh-CN.md)
 
@@ -7,9 +7,13 @@ The open parts of [KRINO MATRIX](https://krinomatrix.com): a client SDK and API 
 | | |
 | --- | --- |
 | [`sdk/python/`](sdk/python) | Python client for Metaxy: accounts, characters, chat (whole or streamed replies), memory, speech |
-| [`docs/api/`](docs/api) | API guide and the full OpenAPI 3.1 schema |
+| [`docs/api/`](docs/api) | API guide and the public OpenAPI 3.1 schema |
 | [`model/`](model) · [`krino/`](krino) | Inference framework of the KRINO Matrix decision model |
 | [Hugging Face](https://huggingface.co/yuxiaohuang2004/krino_matrix) | Model weights (`matrix-mmbert/`) |
+
+## Contributing
+
+Use a short-lived branch and open a pull request against `main`. Remove the branch after merging. Start with the [API guide](docs/api/README.md) for device authentication, voice interruption and local time, then try the [Python SDK](sdk/python/README.md). Use synthetic examples. Keep tokens and user media out of issues, logs and commits.
 
 ## Metaxy SDK
 

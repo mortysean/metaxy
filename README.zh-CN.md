@@ -1,4 +1,4 @@
-# KRINO MATRIX
+# Metaxy
 
 [English](README.md) | **简体中文**
 
@@ -7,9 +7,13 @@
 | | |
 | --- | --- |
 | [`sdk/python/`](sdk/python) | Metaxy 的 Python 客户端：账号、角色、对话（整句或流式）、记忆、语音 |
-| [`docs/api/`](docs/api) | 接口说明和完整的 OpenAPI 3.1 规范 |
+| [`docs/api/`](docs/api) | 接口说明和公开的 OpenAPI 3.1 规范 |
 | [`model/`](model) · [`krino/`](krino) | KRINO Matrix 决策模型的推理框架 |
 | [Hugging Face](https://huggingface.co/yuxiaohuang2004/krino_matrix) | 模型权重（`matrix-mmbert/`） |
+
+## 开发流程
+
+`main` 是稳定主线。使用短期功能或修复分支提交 PR，合并后删除临时分支。先看[中文接口指南](docs/api/README.zh-CN.md)，再按 [Python SDK](sdk/python/README.zh-CN.md) 运行示例。接口文档涵盖设备首帧认证、语音打断和当地时间。请用虚构示例，勿在问题、日志或代码中提交令牌和用户媒体。
 
 ## Metaxy SDK
 

@@ -30,8 +30,8 @@ dependencies = ["httpx>=0.25"]
 [project.urls]
 Homepage = "https://krinomatrix.com/global/developers/"
 Documentation = "https://krinomatrix.com/global/developers/sdk/"
-Source = "https://github.com/mortysean/krino-matrix/tree/main/sdk/python"
-Issues = "https://github.com/mortysean/krino-matrix/issues"
+Source = "https://github.com/mortysean/metaxy/tree/main/sdk/python"
+Issues = "https://github.com/mortysean/metaxy/issues"
 
 [tool.setuptools]
 packages = ["metaxy_world"]

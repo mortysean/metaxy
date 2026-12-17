@@ -1,8 +1,8 @@
 # metaxy-world（Python）
 
-[English](https://github.com/mortysean/krino-matrix/blob/main/sdk/python/README.md) | **简体中文**
+[English](https://github.com/mortysean/metaxy/blob/main/sdk/python/README.md) | **简体中文**
 
-[Metaxy 接口](https://github.com/mortysean/krino-matrix/blob/main/docs/api/README.zh-CN.md)的 Python 客户端。需要 Python 3.10+，唯一的依赖是 `httpx`。
+[Metaxy 接口](https://github.com/mortysean/metaxy/blob/main/docs/api/README.zh-CN.md)的 Python 客户端。需要 Python 3.10+，唯一的依赖是 `httpx`。
 
 ```bash
 pip install metaxy-world
@@ -63,4 +63,4 @@ with Client(region="cn") as kw:               # 读取 METAXY_API_KEY；国际�
 - 直接传密钥：`Client(region="cn", api_key="km_…")`。
 - 没有密钥时也可以用密码登录：`kw.login("me", "secret")`，这样拿到的 token 一周后过期。
 - 请求被拒绝时抛出 `MetaxyError`：`.status` 是 HTTP 状态码，`.message` 是服务器给的说明。
-- 两个地区的账号互不相通，见[地址](https://github.com/mortysean/krino-matrix/blob/main/docs/api/README.zh-CN.md#地址)。
+- 两个地区的账号互不相通，见[地址](https://github.com/mortysean/metaxy/blob/main/docs/api/README.zh-CN.md#地址)。
