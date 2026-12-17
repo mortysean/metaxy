@@ -5796,6 +5796,156 @@
      }
     }
    }
+  },
+  "/api/sessions/{sid}/messages/{mid}/heard": {
+   "post": {
+    "tags": [
+     "chat"
+    ],
+    "summary": "Heard",
+    "description": "语音里她说到一半被你打断：只留下你真的听到的那部分（原文存在 meta.full），下一轮她知道自己被打断了。\n只能截短她自己的原话，不能改写成别的。",
+    "operationId": "heard_api_sessions__sid__messages__mid__heard_post",
+    "parameters": [
+     {
+      "name": "sid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Sid"
+      }
+     },
+     {
+      "name": "mid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Mid"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HeardIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/voice/partial": {
+   "post": {
+    "tags": [
+     "voice"
+    ],
+    "summary": "Partial",
+    "description": "增量字幕帮助判断发言结束。云端按用量记账，最终识别仍使用完整录音。",
+    "operationId": "partial_api_voice_partial_post",
+    "parameters": [
+     {
+      "name": "character_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Character Id"
+      }
+     },
+     {
+      "name": "authorization",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Authorization"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_partial_api_voice_partial_post"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -6045,10 +6195,28 @@
    },
    "EventIn": {
     "properties": {
+     "tz": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 840.0,
+        "minimum": -840.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tz"
+     },
      "type": {
       "type": "string",
-      "pattern": "^(idle|gesture|perception)$",
+      "pattern": "^(idle|gesture|perception|glance|open)$",
       "title": "Type"
+     },
+     "ar": {
+      "type": "boolean",
+      "title": "Ar",
+      "default": false
      },
      "gesture": {
       "anyOf": [
@@ -6067,6 +6235,11 @@
       "minimum": 0.0,
       "title": "Idle Count",
       "default": 1
+     },
+     "share_only": {
+      "type": "boolean",
+      "title": "Share Only",
+      "default": false
      },
      "text": {
       "type": "string",
@@ -6097,6 +6270,24 @@
        }
       ],
       "title": "Character Id"
+     },
+     "dive": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 32
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dive"
+     },
+     "dive_mode": {
+      "type": "string",
+      "pattern": "^(enhance|dive)$",
+      "title": "Dive Mode",
+      "default": "dive"
      }
     },
     "type": "object",
@@ -6331,6 +6522,19 @@
    },
    "MessageIn": {
     "properties": {
+     "tz": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 840.0,
+        "minimum": -840.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tz"
+     },
      "text": {
       "type": "string",
       "maxLength": 4000,
@@ -6341,7 +6545,7 @@
       "anyOf": [
        {
         "type": "string",
-        "maxLength": 6000000
+        "maxLength": 14000000
        },
        {
         "type": "null"
@@ -6367,6 +6571,29 @@
       "title": "Source",
       "default": "app"
      },
+     "ar": {
+      "type": "boolean",
+      "title": "Ar",
+      "default": false
+     },
+     "dive": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 32
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dive"
+     },
+     "dive_mode": {
+      "type": "string",
+      "pattern": "^(enhance|dive)$",
+      "title": "Dive Mode",
+      "default": "dive"
+     },
      "character_id": {
       "anyOf": [
        {
@@ -6378,6 +6605,63 @@
        }
       ],
       "title": "Character Id"
+     },
+     "mic": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mic"
+     },
+     "hint": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hint"
+     },
+     "parts": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Parts",
+      "default": 1
+     },
+     "level": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 20.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Level"
+     },
+     "voiced_ms": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 300000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Voiced Ms"
      }
     },
     "type": "object",
@@ -6800,7 +7084,7 @@
       "anyOf": [
        {
         "type": "string",
-        "maxLength": 40
+        "maxLength": 128
        },
        {
         "type": "null"
@@ -6826,6 +7110,18 @@
        }
       ],
       "title": "Style"
+     },
+     "tone": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^(soft|normal|bright)$"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tone"
      },
      "stream": {
       "type": "boolean",
@@ -7081,6 +7377,32 @@
     },
     "type": "object",
     "title": "CharacterIn"
+   },
+   "HeardIn": {
+    "properties": {
+     "heard": {
+      "type": "string",
+      "maxLength": 4000,
+      "title": "Heard",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "HeardIn"
+   },
+   "Body_partial_api_voice_partial_post": {
+    "properties": {
+     "file": {
+      "type": "string",
+      "contentMediaType": "application/octet-stream",
+      "title": "File"
+     }
+    },
+    "type": "object",
+    "required": [
+     "file"
+    ],
+    "title": "Body_partial_api_voice_partial_post"
    }
   }
  }

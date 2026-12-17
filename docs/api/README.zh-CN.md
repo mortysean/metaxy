@@ -55,7 +55,7 @@ curl -s $API/auth/login -H 'Content-Type: application/json' \
 | 接口 | 请求体 | 返回 |
 | --- | --- | --- |
 | `POST /sessions/{id}/messages` | `text`、可选 `image`（data URL）、`source`（`app` / `voice` / `glasses`） | 一个 JSON：`reply`、`user`、`actions`、`decision`、`memory_job` |
-| `POST /sessions/{id}/stream` | 同上，另可带 `audio`（`data:audio/wav;base64,…`，角色直接听录音） | `text/event-stream` |
+| `POST /sessions/{id}/stream` | 同上，另可带 `audio`（`data:audio/wav;base64,…`） | `text/event-stream` |
 | `POST /sessions/{id}/events` | `type`：`gesture`（带 `gesture`）、`idle`、`perception`（带 `image`） | 同 `/messages` |
 | `POST /sessions/{id}/end` | — | 会话信息，加一段简短总结 `summary` |
 
@@ -109,9 +109,21 @@ data: {"reply": {…}, "user": {…}, "actions": […], "decision": {…}, "memo
 | `GET /voice/config` | 这台服务器提供哪些语音服务 |
 | `POST /vision/describe` | `image`（data URL）、可选 `question` |
 
+### 语音回合与打断
+
+- 在消息、流式消息或事件中传可选的 `tz`，值为当地时间相对 UTC 的分钟数，范围为整数 −840 至 840。北京时间传 `480`，浏览器可用 `-new Date().getTimezoneOffset()`。未知时省略。
+- 向 `POST /sessions/{id}/stream` 提交语音，设置 `source` 为 `voice`。建议使用 16 kHz 单声道 PCM16 WAV 的 data URL，客户端单轮最长 300 秒，`audio` 字段不超过 14,000,000 个字符。录音较长时分轮发送。画面需要单独授权。
+- 可用 `POST /voice/partial` 上传最近约 4 秒的 WAV（multipart 字段 `file`）获取临时字幕。可能返回空 `text`。临时字幕和整轮转写可能分别计费。
+- 从 `GET /voice/config` 的 `tts.voices` 选择音色。`POST /voice/tts` 每次接受 1 至 600 个字符。可设置 `stream: true`，有 Ogg Opus 解码能力时可同时请求 `opus_stream: true`。根据实际响应的 `Content-Type` 解码。`audio/pcm` 为小端有符号 16 位单声道，采样率读取 `X-Sample-Rate`，当前为 24000 Hz。网络分块可能截断一个样本。
+- 用户打断时停止本地播放，丢弃队列。拿到消息 ID 后可向 `POST /sessions/{sid}/messages/{mid}/heard` 提交 `{"heard":"已播放的原文前缀"}`，不能改写原文。
+
+### 设备 WebSocket
+
+沿用本站 API 基址，将 `https` 换成 `wss`，追加 `/devices/ws?auth=frame&kind=glasses-sim`。连接后 5 秒内发送首帧 `{"type":"auth","token":"<登录令牌>"}`，避免将令牌放入 URL。模拟器收到 `state` 后发送 `{"type":"hello","character_id":"<角色 ID>"}`。手机宿主使用 `kind=g1-host`，在认证帧之后直接发送 `hello`，再等待 `state`。关闭码 `4401` 表示认证失败或设备类型不受支持。此连接只负责应用会话，不能用于眼镜硬件配对。
+
 ## 其他接口
 
-`openapi.json` 里还有：角色编辑和版本（`/characters/*`）、`krino-persona/1` 人设包的导入导出、工坊（`/workshop/*`）、圈子（`/social/*`）、Metaxy G1 设备接口（`/devices/*`，包括 WebSocket `/devices/ws`）、积分（`/credits`）、服务状态（`/health`、`/status`、`/services`）。
+`openapi.json` 里还有：角色编辑和版本（`/characters/*`）、`krino-persona/1` 人设包的导入导出、工坊（`/workshop/*`）、圈子（`/social/*`）、Metaxy G1 设备接口（HTTP 路由 `/devices/*`，WebSocket 另见上文）、积分（`/credits`）、服务状态（`/health`、`/status`、`/services`）。
 
 ## 报错
 
@@ -129,4 +141,4 @@ data: {"reply": {…}, "user": {…}, "actions": […], "decision": {…}, "memo
 
 ## 更新规范文件
 
-`openapi.json` 是从后端导出的。要更新它，先启动服务器，再把 `http://127.0.0.1:8630/openapi.json` 保存下来覆盖这个文件。
+`openapi.json` 只覆盖公开接口。用隔离环境导出后端规范，仅同步核对过的公开路由和相关请求结构。WebSocket 帧另行记录。

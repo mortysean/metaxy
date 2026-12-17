@@ -55,7 +55,7 @@ A deleted key or an expired login token gets `401`.
 | Endpoint | Body | Response |
 | --- | --- | --- |
 | `POST /sessions/{id}/messages` | `text`, optional `image` (data URL), `source` (`app` / `voice` / `glasses`) | One JSON object: `reply`, `user`, `actions`, `decision`, `memory_job` |
-| `POST /sessions/{id}/stream` | Same, plus optional `audio` (`data:audio/wav;base64,…`, which the character hears directly) | `text/event-stream` |
+| `POST /sessions/{id}/stream` | Same, plus optional `audio` (`data:audio/wav;base64,…`) | `text/event-stream` |
 | `POST /sessions/{id}/events` | `type`: `gesture` (with `gesture`), `idle`, or `perception` (with `image`) | Same as `/messages` |
 | `POST /sessions/{id}/end` | — | The session plus a short `summary` |
 
@@ -109,9 +109,21 @@ A character remembers what matters about you. You can see, correct and remove al
 | `GET /voice/config` | Which speech services this server offers |
 | `POST /vision/describe` | `image` (data URL), optional `question` |
 
+### Voice turns and interruption
+
+- Messages, streaming messages and events accept an optional `tz` integer in minutes east of UTC, from −840 to 840. Use `480` for Beijing, or `-new Date().getTimezoneOffset()` in a browser. Omit it when unknown.
+- For `POST /sessions/{id}/stream` set `source` to `voice` and send a WAV data URL in `audio`. Use 16 kHz mono PCM16. Limit each turn to 300 seconds and the field to 14,000,000 characters. Split longer recordings into turns. Obtain separate consent for camera images.
+- For provisional captions send about four recent seconds of WAV to `POST /voice/partial` as multipart field `file`. The returned `text` can be empty. Partial and final transcription can incur separate charges.
+- Choose a voice from `tts.voices` in `GET /voice/config`. Send 1–600 characters per `POST /voice/tts`. Request `stream: true` and optionally `opus_stream: true` if you can decode Ogg Opus. Decode the actual `Content-Type`. For `audio/pcm` read signed little-endian 16-bit mono samples at `X-Sample-Rate` (currently 24000 Hz). A network chunk can split a sample.
+- On interruption, stop playback and discard queued audio. Once you have the message ID, send `{"heard":"exact prefix played"}` to `POST /sessions/{sid}/messages/{mid}/heard`. Preserve the original wording.
+
+### Device WebSocket
+
+Use the site API base with `wss` in place of `https` and append `/devices/ws?auth=frame&kind=glasses-sim`. Within five seconds send `{"type":"auth","token":"<login token>"}` as the first frame. Keep tokens out of URLs. The simulator receives `state` before sending `{"type":"hello","character_id":"<character ID>"}`. A phone host uses `kind=g1-host` and sends `hello` immediately after authentication, before waiting for `state`. Close code `4401` indicates failed authentication or an unsupported device type. Hardware pairing is separate from this application session.
+
 ## Everything else
 
-`openapi.json` also covers the character editor and versions (`/characters/*`), character import and export as `krino-persona/1` packages, the workshop (`/workshop/*`), the social circle (`/social/*`), the Metaxy G1 device bridge (`/devices/*`, including the WebSocket `/devices/ws`), credits (`/credits`) and service status (`/health`, `/status`, `/services`).
+`openapi.json` also covers the character editor and versions (`/characters/*`), character import and export as `krino-persona/1` packages, the workshop (`/workshop/*`), the social circle (`/social/*`), the Metaxy G1 device bridge (HTTP routes under `/devices/*`, with the WebSocket documented separately above), credits (`/credits`) and service status (`/health`, `/status`, `/services`).
 
 ## Errors
 
@@ -129,4 +141,4 @@ Errors are JSON in the form `{"detail": "…"}`. The message is written for peop
 
 ## Regenerating the schema
 
-`openapi.json` is exported from the backend. To regenerate it, run a server and save `http://127.0.0.1:8630/openapi.json` over this file.
+`openapi.json` covers the public API. Export the backend schema in an isolated environment and sync only reviewed public routes and related request schemas. WebSocket frames are documented separately.
