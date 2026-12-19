@@ -84,6 +84,28 @@ data: {"reply": {…}, "user": {…}, "actions": […], "decision": {…}, "memo
 
 A reverse proxy in front of the API must turn off response buffering for this endpoint.
 
+## Studio reference images
+
+To guide a new portrait, send one optional `reference` at the top level of the JSON body. Use a static JPEG, PNG or WebP as a base64 data URL, up to 1.5 MiB **before** base64 encoding and 1280 pixels on the longest side. The MIME type must match the file. Remote URLs and media paths are rejected.
+
+| Endpoint | How to use the reference |
+| --- | --- |
+| `POST /workbench/design` | With a reference, you can omit `prompt` or describe changes. Without one, supply a nonblank `prompt`. Omit `base` when using `reference`. The response includes `images` and `used`. |
+| `POST /workbench/character` | Supply a character description in `prompt` or a named `draft`. The reference guides the portrait only. Generation runs in the background by default. Check `character.pending` and refresh with `GET /characters/{id}`. |
+
+For example, prepare either request body from a local JPEG in Python.
+
+```python
+import base64
+from pathlib import Path
+
+ref = "data:image/jpeg;base64," + base64.b64encode(Path("sketch.jpg").read_bytes()).decode("ascii")
+design = {"reference": ref, "prompt": "Give the character a green scarf"}
+character = {"reference": ref, "prompt": "A lighthouse keeper who collects sea glass"}
+```
+
+Use artwork you have permission to share. Do not upload photos of real people. Metaxy removes metadata and sends a re-encoded copy to the image provider for this request. It saves the generated portrait and discards the input. Generation uses your usual quota. Invalid references return `400`. A service that lacks reference support returns `503` without retrying as a text-only request.
+
 ## Memory
 
 A character remembers what matters about you. You can see, correct and remove all of it.

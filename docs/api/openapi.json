@@ -6164,8 +6164,19 @@
      "prompt": {
       "type": "string",
       "maxLength": 500,
-      "minLength": 1,
-      "title": "Prompt"
+      "title": "Prompt",
+      "default": ""
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
      },
      "base": {
       "anyOf": [
@@ -6188,9 +6199,6 @@
      }
     },
     "type": "object",
-    "required": [
-     "prompt"
-    ],
     "title": "DesignIn"
    },
    "EventIn": {
@@ -7334,6 +7342,17 @@
    },
    "app__workbench__CharacterIn": {
     "properties": {
+     "reference": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     },
      "prompt": {
       "type": "string",
       "maxLength": 500,

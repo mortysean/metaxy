@@ -84,6 +84,28 @@ data: {"reply": {…}, "user": {…}, "actions": […], "decision": {…}, "memo
 
 如果接口前面有反向代理，这个接口要关掉代理缓冲。
 
+## Studio 参考图
+
+生成新形象时，可以在 JSON 请求体顶层加入一张可选的 `reference`。使用静态 JPEG、PNG 或 WebP 的 base64 data URL。图片在 base64 编码前不得超过 1.5 MiB，长边最多 1280 像素。MIME 类型须与文件一致。接口不接受远程网址或媒体路径。
+
+| 接口 | 使用方法 |
+| --- | --- |
+| `POST /workbench/design` | 有参考图时，可省略 `prompt`，也可填写希望调整的细节。无参考图时须填写非空描述。使用 `reference` 时请省略 `base`。响应中包含 `images` 和 `used`。 |
+| `POST /workbench/character` | 仍需提供角色描述 `prompt` 或已起名的 `draft`。参考图只用于绘制形象。默认在后台生成，可查看 `character.pending`，再用 `GET /characters/{id}` 刷新状态。 |
+
+下面用 Python 从本地 JPEG 准备两种请求体，可任选其一。
+
+```python
+import base64
+from pathlib import Path
+
+ref = "data:image/jpeg;base64," + base64.b64encode(Path("sketch.jpg").read_bytes()).decode("ascii")
+design = {"reference": ref, "prompt": "给角色加一条绿色围巾"}
+character = {"reference": ref, "prompt": "一位喜欢收集海玻璃的灯塔看守人"}
+```
+
+请使用有权分享的作品，勿上传真人照片。Metaxy 会移除元数据，重新编码后交给图像服务商完成本次绘制。平台保存生成的立绘，不保存原图。生成沿用现有额度。参考图无效时返回 `400`，当前服务不支持参考图时返回 `503`，不会自动改用纯文字生成。
+
 ## 记忆
 
 角色会记住和你有关的重要事情。这些记忆你都能看到、修改和删除。
